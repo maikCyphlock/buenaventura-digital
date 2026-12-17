@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Buenaventura Indoor",
+    "slug": "buenaventura-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.buenaventura.indoor",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Necesitamos tu ubicación para mostrarte en vivo en el mapa 3D de C.C. Buenaventura y guiarte hasta tu tienda."
+      }
+    },
+    "android": {
+      "package": "com.buenaventura.indoor",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#141414"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-font"
+    ]
+  }
+}

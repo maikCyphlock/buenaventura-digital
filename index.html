@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 <style>
 :root{
   --cream:#F6F0E8; --paper:#FFFDF9; --sand:#EFE6DA; --latte:#EADFD2; --line:#E4D7C7;
@@ -229,6 +237,106 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
   .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
   .rv.in{opacity:1;transform:none}
 }
+
+/* experiencia 3D */
+.exp3d{padding:40px 0 120px}
+.exp3d-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:32px}
+.exp3d-head .lead{margin-top:14px;max-width:56ch;text-wrap:pretty}
+.exp3d-head .h2{text-wrap:balance}
+.modes3d{display:inline-flex;flex-wrap:wrap;background:var(--latte);border-radius:999px;padding:5px;gap:4px;box-shadow:inset 0 1px 2px rgba(46,32,25,.08)}
+.modes3d button{height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:500 14px var(--body);color:var(--cocoa);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background-color .22s var(--ease),color .22s var(--ease),transform .15s var(--ease),box-shadow .22s var(--ease)}
+.modes3d button:active{transform:scale(.96)}
+.modes3d button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 6px 18px -8px rgba(46,32,25,.32)}
+.exp3d-shell{background:var(--paper);border-radius:var(--r-xl);padding:12px;border:1px solid var(--line);box-shadow:0 32px 64px -38px rgba(46,32,25,.35);display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:stretch}
+@media (max-width:1020px){.exp3d-shell{grid-template-columns:1fr}}
+.stage3d{position:relative;border-radius:28px;overflow:hidden;min-height:600px;background:radial-gradient(circle at 30% 20%,#FAF4EC 0%,#EAE0D2 100%);touch-action:none;user-select:none}
+@media (max-width:760px){.stage3d{min-height:440px}}
+.stage3d.cinema-bg{background:radial-gradient(circle at 50% 25%,#2A1E19 0%,#160F0C 100%)}
+.stage3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage3d canvas:active{cursor:grabbing}
+.stage3d.pointer canvas{cursor:pointer}
+.bar3d-top{position:absolute;left:14px;right:14px;top:14px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.bar3d-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:auto;background:rgba(255,253,249,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:5px;border-radius:999px;border:1px solid rgba(228,215,199,.85);box-shadow:0 12px 28px -14px rgba(46,32,25,.3)}
+.stage3d.cinema-bg .bar3d-group{background:rgba(46,32,25,.78);border-color:rgba(255,253,249,.14);color:var(--cream)}
+.b3d{height:36px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--cocoa);font:500 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background-color .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
+.b3d:active{transform:scale(.96)}
+.b3d[aria-pressed="true"],.b3d.active{background:var(--ink);color:var(--cream)}
+.stage3d.cinema-bg .b3d{color:#E8D9CA}
+.stage3d.cinema-bg .b3d[aria-pressed="true"],.stage3d.cinema-bg .b3d.active{background:var(--clay);color:var(--paper)}
+.park-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(46,32,25,.9);color:var(--cream);font:500 13px var(--body);cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:0 12px 24px -12px rgba(46,32,25,.45);transition:transform .16s var(--ease),background-color .2s var(--ease)}
+.park-pill[hidden]{display:none}
+.park-pill:active{transform:scale(.96)}
+.park-pill .dot{width:8px;height:8px;border-radius:50%;background:#63B353;box-shadow:0 0 0 3px rgba(99,179,83,.28)}
+.bar3d-bot{position:absolute;left:14px;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.hint3d{background:rgba(255,253,249,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--cocoa);font-size:12px;font-weight:500;padding:8px 14px;border-radius:999px;border:1px solid rgba(228,215,199,.8)}
+.stage3d.cinema-bg .hint3d{background:rgba(46,32,25,.76);color:#DFCDBE;border-color:rgba(255,253,249,.12)}
+.btn-reset3d{pointer-events:auto;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(228,215,199,.9);background:rgba(255,253,249,.9);color:var(--ink);font:500 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s var(--ease),background-color .2s var(--ease)}
+.btn-reset3d:active{transform:scale(.96)}
+.stage3d.cinema-bg .btn-reset3d{background:rgba(46,32,25,.84);border-color:rgba(255,253,249,.16);color:var(--cream)}
+.tip3d{position:absolute;left:0;top:0;z-index:8;pointer-events:none;background:var(--ink);color:var(--cream);padding:7px 12px;border-radius:12px;font-size:12px;font-weight:500;white-space:nowrap;opacity:0;transform:translate3d(-999px,-999px,0);transition:opacity .14s var(--ease);box-shadow:0 10px 24px -10px rgba(46,32,25,.5)}
+.tip3d.show{opacity:1}
+.tip3d small{display:block;font-size:11px;color:#D9C9B8;font-weight:400}
+.fallback3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:32px;color:var(--muted);background:var(--sand)}
+
+/* HUD lateral */
+.hud3d{background:var(--cream);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:16px;max-height:600px;overflow-y:auto}
+@media (max-width:1020px){.hud3d{max-height:none}}
+.hud-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hud-kicker{font-size:12px;font-weight:600;color:var(--clay-d);letter-spacing:.02em;text-transform:uppercase}
+.hud-title{margin:2px 0 0;font:700 24px/1.08 var(--display);letter-spacing:-.025em;color:var(--ink)}
+.hud-sub{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
+.hud-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--cocoa)}
+.hud-row b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hud-list{display:flex;flex-direction:column;gap:6px}
+.hud-item{width:100%;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:14px;background:var(--paper);display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:background-color .18s var(--ease),border-color .18s var(--ease),transform .14s var(--ease)}
+.hud-item:active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){.hud-item:hover{background:var(--latte)}}
+.hud-item[aria-current="true"]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.hud-item[aria-current="true"] small{color:#D9C9B8}
+.hud-item .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.hud-item .meta{flex:1;min-width:0}
+.hud-item strong{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-item small{display:block;font-size:12px;color:var(--muted)}
+.hud-offer{background:var(--butter);color:#5A4310;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:500;display:flex;flex-direction:column;gap:2px}
+.hud-offer small{font-size:11px;opacity:.85}
+.hud-acts{display:grid;grid-template-columns:1fr;gap:8px}
+.hud-acts.two{grid-template-columns:1fr 1fr}
+.hud-acts .pill{height:42px;font-size:13px;padding:0 14px;width:100%}
+.hud-acts .pill:active{transform:scale(.96)}
+.hud-pills{display:flex;flex-wrap:wrap;gap:6px}
+.hud-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px var(--body);cursor:pointer;transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
+.hud-chip:active{transform:scale(.96)}
+.hud-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.hud-select{width:100%;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 12px;font:500 13px var(--body)}
+.hud-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hud-metric{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.hud-metric span{display:block;font-size:11px;color:var(--muted)}
+.hud-metric b{display:block;font:700 18px/1.2 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.route-banner{background:#F4E5D8;border:1px solid #DFC4AE;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink)}
+.route-banner b{font-variant-numeric:tabular-nums}
+.route-banner button{align-self:flex-start;margin-top:4px;border:0;background:transparent;color:var(--clay-d);font:600 12px var(--body);padding:0;cursor:pointer;text-decoration:underline}
+.seat-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.seat-legend span{display:inline-flex;align-items:center;gap:5px}
+.seat-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* Modal Vitrina 3D */
+.vitrina-backdrop{position:fixed;inset:0;z-index:80;background:rgba(46,32,25,.56);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s var(--ease)}
+.vitrina-backdrop.open{opacity:1;pointer-events:auto}
+.vitrina-card{width:min(100%,560px);background:var(--paper);border-radius:32px;padding:16px;border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(46,32,25,.55);transform:scale(.95) translateY(8px);transition:transform .26s var(--ease);display:flex;flex-direction:column;gap:14px}
+.vitrina-backdrop.open .vitrina-card{transform:scale(1) translateY(0)}
+.vitrina-stage{position:relative;height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#FAF4EC 0%,#E5D7C6 100%);touch-action:none}
+.vitrina-stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.vitrina-close{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(255,253,249,.9);color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center;transition:transform .15s var(--ease)}
+.vitrina-close:active{transform:scale(.94)}
+.vitrina-body{padding:4px 8px 8px;display:flex;flex-direction:column;gap:12px}
+.vitrina-body h3{margin:0;font:700 24px/1.08 var(--display);letter-spacing:-.02em}
+.vitrina-body p{margin:0;font-size:14px;color:var(--muted)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{height:38px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font:500 13px var(--body);display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:border-color .18s var(--ease),transform .14s var(--ease)}
+.swatch:active{transform:scale(.96)}
+.swatch[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--cream)}
+.swatch i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:block}
 </style>
 </head>
 <body>
@@ -238,8 +346,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
     <nav aria-label="Principal">
       <a class="brand" href="#inicio"><span class="mark" aria-hidden="true">B</span><span>Buenaventura</span></a>
       <div class="links">
+        <a href="#experiencia-3d">Recorrer</a>
         <a href="#tiendas">Tiendas</a>
-        <a href="#niveles">Niveles</a>
         <a href="#ofertas">Ofertas</a>
         <a class="nav-fav" href="#tiendas" id="navFav">Favoritos<span class="badge" id="favCount" hidden>0</span></a>
         <a class="pill dark" href="#tu-tienda">Registra tu tienda</a>
@@ -291,6 +399,48 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
         <img src="https://images.pexels.com/photos/36126296/pexels-photo-36126296.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="" onerror="this.remove()">
         <span>Servicios</span><strong>Banca y trámites, sin salir del centro.</strong>
       </a>
+    </div>
+  </section>
+
+  <section class="exp3d wrap" id="experiencia-3d" aria-label="Recorrido por Buenaventura">
+    <div class="exp3d-head rv">
+      <div>
+        <h2 class="h2">Recorre el centro<br><span class="soft">desde tu teléfono.</span></h2>
+        <p class="lead">Ubica cualquier tienda, mira cómo se ve la pantalla desde tu asiento en el cine o guarda dónde dejaste el carro.</p>
+      </div>
+      <div class="modes3d" role="tablist" aria-label="Zonas del centro comercial" id="modes3d">
+        <button type="button" role="tab" aria-selected="true" data-mode="mall">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Tiendas
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-mode="cinema">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          Cine
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-mode="parking">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+          Estacionamiento
+        </button>
+      </div>
+    </div>
+
+    <div class="exp3d-shell rv">
+      <div class="stage3d" id="stage3d" aria-label="Plano de Buenaventura">
+        <div class="bar3d-top">
+          <div class="bar3d-group" id="bar3dControls"></div>
+          <button type="button" class="park-pill" id="parkBadge" hidden>
+            <span class="dot" aria-hidden="true"></span>
+            <span id="parkBadgeText">Tu carro</span>
+          </button>
+        </div>
+        <div class="tip3d" id="tip3d" aria-hidden="true"></div>
+        <div class="bar3d-bot">
+          <span class="hint3d" id="hint3d">Mueve el mapa o toca una tienda</span>
+          <button type="button" class="btn-reset3d" id="btnReset3d">↻ Centrar vista</button>
+        </div>
+      </div>
+
+      <aside class="hud3d" id="hud3d" aria-live="polite"></aside>
     </div>
   </section>
 
@@ -416,7 +566,17 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
     {id:'gd', n:'GD Celular', c:'Tecnología', t:'Agente Digitel', lv:'Granero', loc:'Nivel Granero · Local 169', img:px(28902919), tint:'#E3DAEA', mono:'#3F2E52', h:[9,18]},
     {id:'elcure', n:'Inversiones Elcure', c:'Tecnología', t:'Agente Movistar', lv:'Granero', loc:'Locales G-153 a G-155', img:px(11297769), wa:'584245404539', tint:'#E3DAEA', mono:'#3F2E52', h:[9,18]},
     {id:'send', n:'Grupo Send', c:'Tecnología', t:'Agente Movilnet', lv:'Agrícola', loc:'Planta baja · Local A-158', img:null, tint:'#E3DAEA', mono:'#3F2E52', h:[9,17]},
-    {id:'mercantil', n:'Banco Mercantil', c:'Servicios', t:'Banca', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-102 a A-107', img:null, tel:'+582556659312', tint:'#DCE4D3', mono:'#2F4224', h:[8.5,15.5]}
+    {id:'mercantil', n:'Banco Mercantil', c:'Servicios', t:'Banca', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-102 a A-107', img:null, tel:'+582556659312', tint:'#DCE4D3', mono:'#2F4224', h:[8.5,15.5]},
+    {id:'daka', n:'Tiendas Daka', c:'Tecnología', t:'Electrodomésticos', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-82 y PB-3', img:px(30310237), ig:'tiendasdaka', tint:'#E3DAEA', mono:'#3F2E52', h:[8,20]},
+    {id:'cinex', n:'Cinex', c:'Servicios', t:'Cine', lv:'Granero', loc:'Nivel Granero · Local G-181', img:px(7234386), ig:'cinexve', tint:'#DCE4D3', mono:'#2F4224', h:[14,22]},
+    {id:'santopadre', n:'SantoPadre', c:'Comida', t:'Tacos y comida mexicana', lv:'', loc:'BuenaVentura Pádel · Planta baja', img:px(3264572), wa:'584225540246', ig:'santopadre.ve', tint:'#F3E6C4', mono:'#5A4310', h:[19.5,22.5]},
+    {id:'asadosok', n:'Restaurante Asados OK', c:'Comida', t:'Carnes y parrillas', lv:'', loc:'Hotel GH Buenaventura · Planta baja', img:px(11153859), wa:'584125157371', ig:'asadosok', tint:'#F2D4C9', mono:'#5A2E1E', h:[7,22]},
+    {id:'farmaencuentro', n:'Farmaencuentro', c:'Servicios', t:'Farmacia', lv:'Agrícola', loc:'Nivel Agrícola · Acceso principal', img:px(3873150), tel:'+582556645009', tint:'#DCE4D3', mono:'#2F4224', h:[9,20]},
+    {id:'perfumesfactory', n:'Perfumes Factory', c:'Moda y calzado', t:'Perfumería', lv:'Agrícola', loc:'Nivel Agrícola · Local A-189', img:px(10873814), tel:'+582556659531', ig:'perfumesfactoryve', tint:'#F2D4C9', mono:'#5A2E1E', h:[10,20]},
+    {id:'coloretes', n:'Coloretes', c:'Moda y calzado', t:'Ropa y accesorios de dama', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-164 a A-166', img:px(14534753), tint:'#F2D4C9', mono:'#5A2E1E', h:[10,19]},
+    {id:'palaciodelblumer', n:'Palacio del Blumer', c:'Moda y calzado', t:'Ropa íntima y moda', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-184 a A-188', img:px(35741388), ig:'palaciodelblumer', tint:'#F2D4C9', mono:'#5A2E1E', h:[10,20]},
+    {id:'zoom', n:'Aliado Zoom', c:'Servicios', t:'Envíos y encomiendas', lv:'Agrícola', loc:'Nivel Agrícola · Local A-19', img:px(7848988), ig:'zoom_encomiendas', tint:'#DCE4D3', mono:'#2F4224', h:[9,17]},
+    {id:'provincial', n:'BBVA Provincial', c:'Servicios', t:'Banca', lv:'Agrícola', loc:'Nivel Agrícola · Locales A-68 a A-71', img:px(5239804), tint:'#DCE4D3', mono:'#2F4224', h:[8.5,15.5]}
   ];
   var byId = {}; stores.forEach(function(s){byId[s.id]=s;});
   var t0 = Date.now(), H = 3600000;
@@ -461,11 +621,12 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
              : s.tel ? '<a class="pill dark grow" href="tel:'+s.tel+'">'+icTel+'Llamar</a>'
              : '<a class="pill light grow" href="#niveles">'+icPin+'Ubicar local</a>';
     var ig = s.ig ? '<a class="pill light icon-btn" href="https://instagram.com/'+s.ig+'" target="_blank" rel="noopener" aria-label="Instagram de '+esc(s.n)+'">'+icIg+'</a>' : '';
+    var btn3d = '<button type="button" class="pill light icon-btn" data-view3d="'+s.id+'" aria-label="Ubicar '+esc(s.n)+'" title="Ver dónde queda"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></button>';
     var media = s.img ? '<img loading="lazy" src="'+s.img+'" alt="" onerror="this.remove()">' : '';
     var st = status(s), on = !!favs[s.id];
     var fav = '<button type="button" class="fav" data-fav="'+s.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Quitar de favoritos ':'Guardar en favoritos ')+esc(s.n)+'">'+icHeart(20)+'</button>';
     return '<article class="card" id="t-'+s.id+'"><div class="ph" style="--tint:'+s.tint+';--mono:'+s.mono+'"><span class="mono" aria-hidden="true">'+esc(s.n.charAt(0))+'</span>'+media+'<span class="tag">'+esc(s.t)+'</span>'+fav+'</div>'+
-      '<div class="body"><h3>'+esc(s.n)+'</h3><p>'+esc(s.loc)+'</p><span class="status '+(st.on?'on':'off')+'"><i></i>'+st.label+'</span></div><div class="acts">'+main+ig+'</div></article>';
+      '<div class="body"><h3>'+esc(s.n)+'</h3><p>'+esc(s.loc)+'</p><span class="status '+(st.on?'on':'off')+'"><i></i>'+st.label+'</span></div><div class="acts">'+main+btn3d+ig+'</div></article>';
   }
   function renderGrid(){
     var q = norm(state.q.trim());
@@ -481,7 +642,14 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
   chipsEl.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;
     if(b.dataset.t){ state[b.dataset.t] = !state[b.dataset.t]; } else { state.cat=b.dataset.c; }
     renderChips();renderGrid();});
-  gridEl.addEventListener('click',function(e){var b=e.target.closest('.fav');if(!b)return;
+  gridEl.addEventListener('click',function(e){
+    var v3 = e.target.closest('[data-view3d]');
+    if(v3){
+      document.getElementById('experiencia-3d').scrollIntoView({behavior:'smooth'});
+      if(window.BV3D && window.BV3D.focusStore) window.BV3D.focusStore(v3.dataset.view3d);
+      return;
+    }
+    var b=e.target.closest('.fav');if(!b)return;
     var id=b.dataset.fav; favs[id]=!favs[id]; if(!favs[id]) delete favs[id]; saveFavs(); favCount();
     toast(favs[id] ? byId[id].n+' quedó en tus favoritos' : byId[id].n+' salió de tus favoritos');
     renderGrid(); var nb=document.querySelector('[data-fav="'+id+'"]'); if(nb) nb.focus();});
@@ -525,15 +693,48 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
   setInterval(tick,1000);
   setInterval(function(){ renderGrid(); },60000);
 
-  /* mapa + leyenda */
-  var CC = [9.58064, -69.21754];
+  /* mapa real OSM + leyenda con coordenadas reales de locales */
+  var CC = [9.58084, -69.21769];
   var catColor = {'Comida':'#D9A441','Moda y calzado':'#D98A73','Tecnología':'#9A84B8','Servicios':'#7FA06A'};
-  var legendEl = document.getElementById('legend'), map = null, marker = null, current = null;
+  var storeGeo = {
+    baruj:            [9.58129, -69.21756],
+    mercantil:        [9.58080, -69.21747],
+    send:             [9.58058, -69.21760],
+    empanadas:        [9.57989, -69.21748],
+    tapas:            [9.57991, -69.21814],
+    eleganz:          [9.58104, -69.21753],
+    gd:               [9.58030, -69.21758],
+    elcure:           [9.58152, -69.21739],
+    daka:             [9.58155, -69.21768],
+    cinex:            [9.58165, -69.21720],
+    santopadre:       [9.58134, -69.21920],
+    asadosok:         [9.58026, -69.21882],
+    farmaencuentro:   [9.58092, -69.21737],
+    perfumesfactory:  [9.58068, -69.21735],
+    coloretes:        [9.58173, -69.21746],
+    palaciodelblumer: [9.58042, -69.21742],
+    zoom:             [9.58121, -69.21754],
+    provincial:       [9.58120, -69.21724]
+  };
+  var mallPolyLatLng = [
+    [9.58187,-69.21699],[9.58191,-69.21736],[9.58184,-69.21736],[9.58186,-69.21752],
+    [9.58174,-69.21754],[9.58176,-69.21765],[9.58166,-69.21773],[9.58104,-69.21782],
+    [9.58093,-69.21775],[9.58072,-69.21778],[9.58073,-69.21788],[9.58003,-69.21797],
+    [9.58001,-69.21785],[9.57971,-69.21789],[9.57958,-69.21823],[9.57926,-69.21809],
+    [9.57960,-69.21724]
+  ];
+  var parkPolyLatLng = [
+    [9.58158,-69.21807],[9.58163,-69.21845],[9.58160,-69.21854],[9.58127,-69.21943],
+    [9.58116,-69.21954],[9.58103,-69.21960],[9.58087,-69.21961],[9.58076,-69.21961],
+    [9.58038,-69.21940],[9.58020,-69.21811],[9.58130,-69.21799],[9.58134,-69.21804],
+    [9.58141,-69.21809]
+  ];
+  var legendEl = document.getElementById('legend'), map = null, marker = null, storeMarkers = {}, current = null;
   var routeUrl = 'https://www.openstreetmap.org/directions?to='+CC[0]+'%2C'+CC[1];
   function popHTML(s){
-    if(!s) return '<div class="pop"><small>Centro comercial</small><strong>Buenaventura</strong><p>Av. Municipalidad con Troncal 5, Redoma de Araure.</p><a class="pill dark" href="'+routeUrl+'" target="_blank" rel="noopener">Cómo llegar</a></div>';
+    if(!s) return '<div class="pop"><small>Centro comercial</small><strong>Buenaventura</strong><p>Av. Trino Meleán (Troncal 5) · Redoma de Araure.</p><a class="pill dark" href="'+routeUrl+'" target="_blank" rel="noopener">Cómo llegar</a></div>';
     var st = status(s);
-    return '<div class="pop"><small>'+esc(s.t)+' · '+(st.on?'Abierto ahora':'Cerrado ahora')+'</small><strong>'+esc(s.n)+'</strong><p>'+esc(s.loc)+'</p><a class="pill dark" href="#t-'+s.id+'" data-goto="'+s.id+'">Ver tienda</a></div>';
+    return '<div class="pop"><small>'+esc(s.t)+' · '+(st.on?'Abierto ahora':'Cerrado ahora')+'</small><strong>'+esc(s.n)+'</strong><p>'+esc(s.loc)+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="pill dark" href="#t-'+s.id+'" data-goto="'+s.id+'">Ver tienda</a><a class="pill light" href="#experiencia-3d" data-pop3d="'+s.id+'" style="color:var(--ink)!important">Ubicar adentro</a></div></div>';
   }
   function renderLegend(){
     legendEl.innerHTML = cats.slice(1).map(function(c){
@@ -545,26 +746,44 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
   legendEl.addEventListener('click',function(e){
     var b = e.target.closest('.lg-item'); if(!b) return;
     current = current===b.dataset.s ? null : b.dataset.s; renderLegend();
-    if(map){ marker.setPopupContent(popHTML(current?byId[current]:null)); map.flyTo(CC, 18, {duration:.8}); marker.openPopup(); }
+    if(map){
+      if(current && storeMarkers[current]){
+        var pos = storeGeo[current] || CC;
+        map.flyTo(pos, 18, {duration:.7});
+        storeMarkers[current].openPopup();
+      } else {
+        map.flyTo(CC, 17, {duration:.7});
+        marker.openPopup();
+      }
+    }
   });
   document.addEventListener('click',function(e){
+    var p3 = e.target.closest('.leaflet-popup [data-pop3d]');
+    if(p3 && window.BV3D && window.BV3D.focusStore){ window.BV3D.focusStore(p3.dataset.pop3d); return; }
     var a = e.target.closest('.leaflet-popup [data-goto]'); if(!a) return;
     state.cat='Todas';state.q='';state.open=false;state.fav=false;qEl.value='';renderChips();renderGrid();
   });
   function initMap(){
     var box = document.getElementById('map');
     if(typeof L==='undefined'){ box.innerHTML='<div class="mapfallback">No se pudo cargar el mapa. Revisa tu conexión.</div>'; return; }
-    map = L.map(box,{center:CC,zoom:16,scrollWheelZoom:false,zoomControl:false});
+    map = L.map(box,{center:[9.5808,-69.2181],zoom:17,scrollWheelZoom:false,zoomControl:false});
     L.control.zoom({position:'bottomright'}).addTo(map);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    L.polygon(parkPolyLatLng,{color:'#7FA06A',weight:1.5,fillColor:'#7FA06A',fillOpacity:.18,dashArray:'4 4'}).addTo(map).bindTooltip('Estacionamiento frontal Oeste',{sticky:true});
+    L.polygon(mallPolyLatLng,{color:'#A0704F',weight:2,fillColor:'#A0704F',fillOpacity:.22}).addTo(map);
     var icon = L.divIcon({className:'',html:'<div class="pin"><span class="ring"></span><span class="core">B</span></div>',iconSize:[56,56],iconAnchor:[28,28],popupAnchor:[0,-24]});
     marker = L.marker(CC,{icon:icon,title:'Centro Comercial Buenaventura',keyboard:true}).addTo(map).bindPopup(popHTML(null),{closeButton:false,offset:[0,-4]});
-    L.circle(CC,{radius:130,color:'#A0704F',weight:1,fillColor:'#A0704F',fillOpacity:.08}).addTo(map);
+    stores.forEach(function(s){
+      var pt = storeGeo[s.id]; if(!pt) return;
+      var m = L.circleMarker(pt,{radius:7,color:'#FFFDF9',weight:2,fillColor:catColor[s.c]||'#A0704F',fillOpacity:1}).addTo(map).bindPopup(popHTML(s),{closeButton:false,offset:[0,-4]});
+      storeMarkers[s.id] = m;
+    });
     map.on('click',function(){ map.scrollWheelZoom.enable(); });
     map.on('mouseout',function(){ map.scrollWheelZoom.disable(); });
   }
   renderLegend(); initMap();
 
+  window.BV_DATA = { stores: stores, byId: byId, offers: offers, status: status, toast: toast, esc: esc };
   renderChips(); renderGrid(); renderPlan('Agrícola'); renderOffers(); favCount();
 
   if('IntersectionObserver' in window){
@@ -573,5 +792,27 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
   } else { document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');}); }
 })();
 </script>
+
+<div class="vitrina-backdrop" id="vitrinaModal" role="dialog" aria-modal="true" aria-labelledby="vitrinaTitle" hidden>
+  <div class="vitrina-card">
+    <div class="vitrina-stage" id="vitrinaStage">
+      <button type="button" class="vitrina-close" id="vitrinaClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="vitrina-body">
+      <div>
+        <span class="hud-kicker" id="vitrinaStore">Destacado</span>
+        <h3 id="vitrinaTitle">Producto</h3>
+        <p id="vitrinaDesc"></p>
+      </div>
+      <div class="swatches" id="vitrinaSwatches"></div>
+      <div class="hud-acts two">
+        <a class="pill dark" id="vitrinaCta" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        <button type="button" class="pill light" id="vitrinaDone">Seguir viendo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./experiencia-3d.js"></script>
 </body>
 </html>
