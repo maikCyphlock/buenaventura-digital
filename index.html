@@ -30,7 +30,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;overflow-x:clip;background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img{display:block;max-width:100%}
 a{color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
@@ -61,7 +61,18 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;heigh
 @media (max-width:760px){.links a:not(.pill){display:none}}
 
 /* hero */
-.hero{padding:96px 0 40px;text-align:center}
+.hero{padding:0 0 40px;text-align:center}
+.hero-top{position:relative;isolation:isolate;padding:96px 0 clamp(220px,34vh,320px)}
+.hero-top + .stage{margin-top:40px}
+.xmas{position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;z-index:-1;overflow:hidden;background:#0b1033;border-radius:0 0 var(--r-xl) var(--r-xl);opacity:0;transition:opacity 1.2s var(--ease)}
+.xmas canvas{display:block;width:100%;height:100%;image-rendering:pixelated;opacity:var(--fade,1)}
+.xmas::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 45%,rgba(11,16,51,.55),rgba(11,16,51,0))}
+.night .xmas{opacity:1}
+.night .eyebrow{color:var(--gold)}
+.night h1{color:#fff;text-shadow:0 4px 0 rgba(11,16,51,.55)}
+.night h1 em{color:#ff3a2f}
+.night .lead{color:#eef0ff;text-shadow:0 1px 2px rgba(11,16,51,.9),0 0 12px rgba(11,16,51,.8)}
+.night .eyebrow{text-shadow:0 1px 2px rgba(11,16,51,.9)}
 .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(56px,10.5vw,152px);line-height:.88;letter-spacing:-.05em;margin:22px auto 0;max-width:1100px}
 .hero h1 em{font-style:normal;color:var(--clay)}
 .hero .lead{max-width:560px;margin:28px auto 0}
@@ -248,6 +259,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
 
 <main id="inicio">
   <section class="hero wrap">
+   <div class="hero-top">
+    <div class="xmas" aria-hidden="true"></div>
     <p class="eyebrow rv">#TuCentroComercialAmigo · Araure, Portuguesa</p>
     <h1 class="rv">Todo Buenaventura.<br><em>En tu bolsillo.</em></h1>
     <p class="lead rv">Encuentra cada comercio del centro y ubícalo en el mapa. Antes de salir de casa.</p>
@@ -257,6 +270,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
       <input id="q" type="search" placeholder="Banco, farmacia, café…" autocomplete="off">
       <button class="pill clay" type="submit">Buscar</button>
     </form>
+
+   </div>
 
     <div class="stage rv">
       <img src="assets/marca/post4.jpg" alt="Concierto de fin de año en el atrio del C.C. Buenaventura" style="object-position:center 30%" onerror="this.remove()">
@@ -370,6 +385,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;font-size:14px;color
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="./osm-data.js"></script>
 <script src="./keywords.js"></script>
+<script type="module" src="./navidad.js"></script>
 <dialog class="ficha" id="ficha" aria-labelledby="fName"><div class="fmap" id="fMap"></div><div class="fin" id="fBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
