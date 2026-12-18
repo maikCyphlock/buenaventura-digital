@@ -83,7 +83,7 @@ export function getNavNode(nodeId: string): NavNode | undefined {
 
 /**
  * Computes the shortest walkable indoor route between any origin node and a target store
- * using Dijkstra's algorithm across Nivel Agrícola (1) and Nivel Granero (2).
+ * using Dijkstra's algorithm across the mall's levels.
  */
 export function computeIndoorRoute(
   originNodeId: string,

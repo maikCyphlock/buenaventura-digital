@@ -19,6 +19,8 @@ import {
   FloorNumber,
   isStoreOpen,
   MALL_STORES,
+  NAV_NODES,
+  ORIGIN_PRESETS,
   MallStore,
   StoreCategory,
 } from './src/data/mallData';
@@ -37,11 +39,12 @@ type FilterChip = 'Todas' | StoreCategory | 'Ofertas';
 const FILTER_CHIPS: FilterChip[] = [
   'Todas',
   'Comida',
-  'Moda y calzado',
+  'Moda y accesorios',
   'Tecnología',
   'Servicios',
-  'Ofertas',
 ];
+
+const HAS_MULTIPLE_FLOORS = MALL_STORES.some((s) => s.floor === 2);
 
 function triggerHaptic(kind: 'light' | 'success' = 'light') {
   if (Platform.OS === 'web') return;
@@ -53,9 +56,8 @@ function triggerHaptic(kind: 'light' | 'success' = 'light') {
 }
 
 function BuenaventuraApp() {
-  // User starting location inside C.C. Buenaventura (default: Acceso Principal / Atrio H)
-  const [originNodeId, setOriginNodeId] = useState<string>('ent-b');
-  const [originLabel, setOriginLabel] = useState<string>('Acceso Principal (Atrio H)');
+  const [originNodeId, setOriginNodeId] = useState<string>(ORIGIN_PRESETS[0]?.nodeId ?? NAV_NODES[0].id);
+  const [originLabel, setOriginLabel] = useState<string>(ORIGIN_PRESETS[0]?.label ?? 'Punto de partida');
   const [activeFloor, setActiveFloor] = useState<FloorNumber>(1);
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [showAllFloors, setShowAllFloors] = useState<boolean>(true);
@@ -392,7 +394,7 @@ function BuenaventuraApp() {
               <Ionicons name="search" size={20} color="#111111" />
               <TextInput
                 style={styles.searchInput}
-                placeholder="¿A qué tienda vas? (Ej. Cinex, Daka, Baruj…)"
+                placeholder="Buscar en C.C. Buenaventura"
                 placeholderTextColor="#7A7A7A"
                 value={searchQuery}
                 onChangeText={(txt) => {
@@ -429,14 +431,9 @@ function BuenaventuraApp() {
             >
               {viewMode === '3d' ? '3D' : '2D'}
             </Text>
-            <Text
-              style={[styles.floorBtnSub, viewMode === '3d' && styles.floorBtnTextActive]}
-            >
-              Vista
-            </Text>
           </TouchableOpacity>
 
-          {viewMode === '3d' && (
+          {HAS_MULTIPLE_FLOORS && viewMode === '3d' && (
             <TouchableOpacity
               style={[styles.floorBtn, exploded3D && styles.floorBtnActive]}
               onPress={() => {
@@ -460,6 +457,7 @@ function BuenaventuraApp() {
         </View>
 
         {/* Floor Switcher Pill (Todos / Nivel Granero / Nivel Agrícola) */}
+        {HAS_MULTIPLE_FLOORS && (
         <View style={styles.floorSwitcher}>
           {viewMode === '3d' && (
             <TouchableOpacity
@@ -503,32 +501,16 @@ function BuenaventuraApp() {
                 <Text
                   style={[styles.floorBtnSub, isActive && styles.floorBtnTextActive]}
                 >
-                  {fl === 1 ? 'Agrícola' : 'Granero'}
+                  {fl === 1 ? 'Planta baja' : 'Sin datos'}
                 </Text>
                 {hasRouteOnFloor && !isActive && <View style={styles.routeFloorDot} />}
               </TouchableOpacity>
             );
           })}
         </View>
-
-        {/* Zoom & Recenter */}
+        )}
+        {/* Recenter (zoom = pellizcar) */}
         <View style={styles.mapActions}>
-          <TouchableOpacity
-            style={styles.circleBtn}
-            onPress={() =>
-              setZoomCommand((p) => ({ type: 'in', seq: p.seq + 1 }))
-            }
-          >
-            <Ionicons name="add" size={22} color="#111111" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.circleBtn}
-            onPress={() =>
-              setZoomCommand((p) => ({ type: 'out', seq: p.seq + 1 }))
-            }
-          >
-            <Ionicons name="remove" size={22} color="#111111" />
-          </TouchableOpacity>
           <TouchableOpacity
             style={[styles.circleBtn, styles.recenterBtn]}
             onPress={() => {
@@ -538,7 +520,7 @@ function BuenaventuraApp() {
               setZoomCommand((p) => ({ type: 'recenter', seq: p.seq + 1 }));
             }}
           >
-            <Ionicons name="locate" size={20} color="#276EF1" />
+            <Ionicons name="navigate" size={18} color="#111111" />
           </TouchableOpacity>
         </View>
       </View>
@@ -782,11 +764,11 @@ function BuenaventuraApp() {
           <View style={styles.browseContent}>
             <View style={styles.browseHeaderRow}>
               <Text style={styles.browseTitle}>
-                Tiendas en Buenaventura ({filteredStores.length})
+                Directorio <Text style={styles.browseCount}>{filteredStores.length}</Text>
               </Text>
               <TouchableOpacity onPress={() => setSheetExpanded((v) => !v)}>
                 <Text style={styles.expandToggleText}>
-                  {sheetExpanded ? 'Ver mapa' : 'Ver todas'}
+                  {sheetExpanded ? 'Mapa' : 'Ver todo'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -859,17 +841,10 @@ function BuenaventuraApp() {
                         )}
                       </View>
                       <Text style={styles.storeMeta} numberOfLines={1}>
-                        {FLOOR_META[store.floor].shortName} · {store.subtitle}
+                        {HAS_MULTIPLE_FLOORS ? `${FLOOR_META[store.floor].shortName} · ` : ''}
+                        {store.subtitle}
+                        {st.known ? ` · ${st.label}` : ''}
                       </Text>
-                      <View style={styles.statusRow}>
-                        <View
-                          style={[
-                            styles.statusDot,
-                            { backgroundColor: st.open ? '#05944F' : '#9E9E9E' },
-                          ]}
-                        />
-                        <Text style={styles.statusText}>{st.label}</Text>
-                      </View>
                     </View>
 
                     <View style={styles.storeDistCol}>
@@ -1159,6 +1134,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  browseCount: {
+    fontSize: 18,
+    fontWeight: '400',
+    color: '#9E9E9E',
+  },
   browseTitle: {
     fontSize: 18,
     fontWeight: '700',
@@ -1247,22 +1227,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#5E5E5E',
     marginTop: 2,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 3,
-  },
-  statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  statusText: {
-    fontSize: 12,
-    color: '#757575',
-    fontWeight: '400',
   },
   storeDistCol: {
     alignItems: 'flex-end',

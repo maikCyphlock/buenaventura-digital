@@ -7,14 +7,12 @@ import {
   MAP_WIDTH,
   NAV_NODES,
   NavNode,
+  MALL_GPS_CENTER,
   UNITS_PER_METER,
 } from '../data/mallData';
 
 // Real calibrated GPS center of C.C. Buenaventura (Araure, Portuguesa)
-export const BUENAVENTURA_GPS = {
-  lat: 9.58084,
-  lng: -69.21769,
-};
+export const BUENAVENTURA_GPS = MALL_GPS_CENTER; // centro de la huella OSM (way 793631265)
 
 const METERS_PER_DEG_LAT = 111132;
 const METERS_PER_DEG_LNG = 111320 * Math.cos((BUENAVENTURA_GPS.lat * Math.PI) / 180);

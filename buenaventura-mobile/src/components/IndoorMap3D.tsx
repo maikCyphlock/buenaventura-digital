@@ -12,12 +12,13 @@ import {
 import { GLView, ExpoWebGLRenderingContext } from 'expo-gl';
 import * as THREE from 'three';
 import {
-  ARCHITECTURAL_AREAS,
   CATEGORY_COLORS,
   FloorNumber,
   isStoreOpen,
   MALL_STORES,
+  MALL_HULL,
   MAP_LANDMARKS,
+  OSM_CONTEXT_FEATURES,
   MallStore,
 } from '../data/mallData';
 import { ComputedRoute, SimulatedPosition } from '../utils/pathfinding';
@@ -308,93 +309,74 @@ export const IndoorMap3D: React.FC<IndoorMap3DProps> = ({
       parent.add(s);
     };
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), lambert(0xe6e8eb));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), lambert(0xe6e8eb));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.3;
     scene.add(ground);
 
-    // Av. Trino Meleán (North road) – white road with grey curb like Uber's base map
-    addBox(scene, 80, 0.04, 3.4, 0, -0.27, -23.5, lambert(0xffffff), false);
-    addBox(scene, 80, 0.03, 0.12, 0, -0.25, -23.5, lambert(0xd5d9df), false);
+    // Polygon (lienzo) -> mesh horizontal; con depth > 0 se extruye hacia arriba
+    const polyMesh = (pts: readonly (readonly [number, number])[], depth: number, mat: THREE.Material) => {
+      const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(toWorldX(x), -toWorldZ(y))));
+      const geo =
+        depth > 0
+          ? new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
+          : new THREE.ShapeGeometry(shape);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    };
 
-    // Floor 1 Group (Nivel Agrícola) & Floor 2 Group (Nivel Granero)
+    // Entorno real de OSM: vías, estacionamientos, áreas verdes y edificios vecinos
+    OSM_CONTEXT_FEATURES.forEach((f) => {
+      if (f.kind === 'road') {
+        const w = (f.width ?? 20) / SCALE;
+        for (let i = 1; i < f.points.length; i++) {
+          const [x1, y1] = f.points[i - 1];
+          const [x2, y2] = f.points[i];
+          const ax = toWorldX(x1), az = toWorldZ(y1), bx = toWorldX(x2), bz = toWorldZ(y2);
+          const len = Math.hypot(bx - ax, bz - az);
+          if (len < 0.01) continue;
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(len + w * 0.9, 0.04, w), lambert(0xffffff));
+          seg.position.set((ax + bx) / 2, -0.27, (az + bz) / 2);
+          seg.rotation.y = -Math.atan2(bz - az, bx - ax);
+          scene.add(seg);
+        }
+      } else if (f.kind === 'parking' || f.kind === 'green') {
+        const m = polyMesh(f.points, 0, lambert(f.kind === 'parking' ? 0xdadde2 : 0xd6e3d3));
+        m.position.y = f.kind === 'parking' ? -0.26 : -0.28;
+        scene.add(m);
+      } else if (f.kind === 'building') {
+        const m = polyMesh(f.points, 2.4, lambert(0xe4e7eb));
+        m.position.y = -0.3;
+        scene.add(m);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat);
+        e.rotation.copy(m.rotation);
+        e.position.copy(m.position);
+        scene.add(e);
+      }
+    });
+
+    // Floor 1 Group & Floor 2 Group (OSM no trae datos del piso 2: queda vacío)
     const floor1Group = new THREE.Group();
     const floor2Group = new THREE.Group();
     floor2Group.position.y = FLOOR_HEIGHT_NORMAL;
     scene.add(floor1Group);
     scene.add(floor2Group);
 
-    const buildFloorSlab = (parent: THREE.Group, colorHex: number, opacity: number) => {
-      addShadow(parent, 19.2, 39.8, 2.4, -0.2, -0.36);
-      addBox(
-        parent,
-        19.2,
-        0.3,
-        39.8,
-        2.4,
-        -0.15,
-        -0.2,
-        lambert(colorHex, { transparent: opacity < 1, opacity, depthWrite: opacity === 1 })
-      );
-    };
-    buildFloorSlab(floor1Group, 0xdfe2e6, 1.0);
-    buildFloorSlab(floor2Group, 0xe3e6ea, 0.55);
+    // Losa con la huella real del edificio (OSM way 793631265)
+    const slab = polyMesh(MALL_HULL, 0.3, lambert(0xf4f5f7));
+    slab.position.y = -0.3;
+    floor1Group.add(slab);
+    const slabEdges = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry), edgeMat);
+    slabEdges.rotation.copy(slab.rotation);
+    slabEdges.position.copy(slab.position);
+    floor1Group.add(slabEdges);
 
-    // Architectural areas (corridors, atrium, food court, cinema halls, annexes)
-    ARCHITECTURAL_AREAS.forEach((area) => {
-      const parent = area.floor === 1 ? floor1Group : floor2Group;
-      const w = area.rect.w / SCALE;
-      const d = area.rect.h / SCALE;
-      const cx = toWorldX(area.rect.x + area.rect.w / 2);
-      const cz = toWorldZ(area.rect.y + area.rect.h / 2);
-
-      if (area.kind === 'corridor') {
-        addBox(parent, w, 0.04, d, cx, 0.02, cz, lambert(0xffffff), false);
-      } else if (area.kind === 'atrium') {
-        addBox(parent, w, 0.05, d, cx, 0.03, cz, lambert(0xf7f8fa), false);
-        const fountain = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.1, 1.1, 0.12, 40),
-          lambert(0xcfe0f2)
-        );
-        fountain.position.set(cx, 0.1, cz);
-        parent.add(fountain);
-      } else if (area.kind === 'void') {
-        addBox(parent, w, 0.05, d, cx, 0.03, cz, lambert(0xc9d3de, { transparent: true, opacity: 0.5 }));
-      } else if (area.kind === 'foodcourt') {
-        addBox(parent, w, 0.05, d, cx, 0.03, cz, lambert(0xfbf6ec), false);
-      } else if (area.kind === 'cinema_halls') {
-        addShadow(parent, w, d, cx, cz);
-        addBox(parent, w, 2.2, d, cx, 1.1, cz, lambert(0xd3d7dd));
-      } else if (area.kind === 'annex') {
-        addBox(parent, w, 0.2, d, cx, -0.05, cz, lambert(0xe9ebee));
-      }
-    });
-
-    // Escalators & elevator connecting Floor 1 -> Floor 2 (neutral, no neon)
-    const escMat = lambert(0xa3aab4);
-    [
-      { x: 403, y: 234 },
-      { x: 403, y: 538 },
-    ].forEach(({ x, y }) => {
-      const ramp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 4.4), escMat);
-      ramp.position.set(toWorldX(x), FLOOR_HEIGHT_NORMAL / 2, toWorldZ(y));
-      ramp.rotation.x = -0.68;
-      floor1Group.add(ramp);
-    });
-    addBox(
-      floor1Group,
-      1.0,
-      FLOOR_HEIGHT_NORMAL,
-      1.0,
-      toWorldX(403),
-      FLOOR_HEIGHT_NORMAL / 2,
-      toWorldZ(660),
-      lambert(0xbfd2e6, { transparent: true, opacity: 0.45, depthWrite: false })
-    );
-
-    // Entrances: small black markers on West facade
+    // Accesos (punto de la huella más cercano a cada estacionamiento)
     MAP_LANDMARKS.filter((l) => l.kind === 'entrance').forEach((lm) => {
-      addBox(floor1Group, 0.25, 0.08, 1.6, toWorldX(lm.x) - 0.9, 0.04, toWorldZ(lm.y), lambert(0x9aa1ab), false);
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.06, 24), lambert(0x5e6670));
+      dot.position.set(toWorldX(lm.x), 0.03, toWorldZ(lm.y));
+      floor1Group.add(dot);
     });
 
     // 3D Store Blocks: monochrome volumes + thin category roof strip
@@ -412,11 +394,12 @@ export const IndoorMap3D: React.FC<IndoorMap3DProps> = ({
       const inset = 0.12; // gap between neighbouring stores so volumes read separately
       const w = Math.max(0.3, store.rect.w / SCALE - inset);
       const d = Math.max(0.3, store.rect.h / SCALE - inset);
-      const h = store.isAnnex ? 1.6 : 1.25;
+      const h = 0.55; // OSM solo da un punto por local: bloque bajo y discreto
       const cx = toWorldX(store.rect.x + store.rect.w / 2);
       const cz = toWorldZ(store.rect.y + store.rect.h / 2);
       const badgeHex = parseInt(cat.badge.replace('#', ''), 16);
-      const baseColor = isStoreOpen(store).open ? STORE_OPEN : STORE_CLOSED;
+      const st = isStoreOpen(store);
+      const baseColor = st.known && !st.open ? STORE_CLOSED : STORE_OPEN;
 
       addShadow(parent, w, d, cx, cz);
       const mesh = addBox(parent, w, h, d, cx, h / 2 + 0.04, cz, lambert(baseColor));
